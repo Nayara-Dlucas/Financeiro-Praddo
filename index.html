@@ -257,7 +257,7 @@
       <div class="card" style="padding:13px 16px;margin-bottom:12px"><div style="display:flex;align-items:end;gap:10px;flex-wrap:wrap">
         <div class="field"><label>Data inicial</label><input type="date" id="painel-data-inicio"></div><div class="field"><label>Data final</label><input type="date" id="painel-data-fim"></div>
         <button type="button" class="btn" id="painel-aplicar-filtro">Aplicar período</button><button type="button" class="btn-outline" id="painel-periodo-atual">Mês atual</button>
-      </div><div class="dashboard-nota">O filtro altera vendas, saídas e resultado. Os indicadores de produtos mostram a situação atual do catálogo.</div></div>
+      </div><div class="dashboard-nota">O filtro altera vendas, saídas e ticket médio. Os indicadores de produtos mostram a situação atual do catálogo.</div></div>
       <div class="dashboard-grid">
         <article class="dashboard-card destaque"><span>Produtos ativos</span><strong id="painel-produtos-ativos">0</strong><small>Disponíveis no catálogo do painel</small></article>
         <article class="dashboard-card"><span>Produtos descontinuados</span><strong id="painel-produtos-descontinuados">0</strong><small>Arquivados no catálogo</small></article>
@@ -266,7 +266,7 @@
       </div>
       <div class="dashboard-grid">
         <article class="dashboard-card"><span>Saídas no período</span><strong id="painel-saidas-periodo" class="money-display saida">R$ 0,00</strong><small>Despesas lançadas no painel</small></article>
-        <article class="dashboard-card"><span>Resultado do período</span><strong id="painel-resultado-periodo" class="money-display">R$ 0,00</strong><small>Vendas menos saídas</small></article>
+        <article class="dashboard-card"><span>Ticket médio</span><strong id="painel-ticket-medio" class="money-display">R$ 0,00</strong><small>Valor médio por venda no período</small></article>
         <article class="dashboard-card"><span>Vencimento da guia DAS</span><strong id="painel-das-data">—</strong><small id="painel-das-status">Data configurada nos impostos MEI</small></article>
         <article class="dashboard-card"><span>Clientes cadastrados</span><strong id="painel-clientes-total">0</strong><small>Base de relacionamento</small></article>
       </div>
@@ -2152,7 +2152,7 @@ function renderPainelIndicadores(){
   const inicio=inicioEl.value,fim=fimEl.value, valido=inicio<=fim;
   const filtrados=valido?lancamentos.filter(l=>l.data&&l.data>=inicio&&l.data<=fim):[];
   const vendas=filtrados.filter(l=>(Number(l.entrada)||0)>0), totalVendas=vendas.reduce((a,l)=>a+(Number(l.entrada)||0),0);
-  const totalSaidas=filtrados.reduce((a,l)=>a+(Number(l.saida)||0),0), resultado=totalVendas-totalSaidas;
+  const totalSaidas=filtrados.reduce((a,l)=>a+(Number(l.saida)||0),0), ticketMedio=vendas.length?totalVendas/vendas.length:0;
   const ativos=pecas.filter(p=>p.statusCatalogo!=='descontinuado'), descontinuados=pecas.filter(p=>p.statusCatalogo==='descontinuado');
   const semEstoque=ativos.filter(p=>{const rows=estoqueVariantes.filter(x=>String(x.sku||'')===String(p.sku||''));if(rows.length)return rows.every(x=>x.status_estoque==='controlado'&&Number(x.saldo_atual)<=0);const n=Number(p.estoqueTotalNuvemshop);return p.estoqueTotalNuvemshop!==undefined&&p.estoqueTotalNuvemshop!==null&&p.estoqueTotalNuvemshop!==''&&Number.isFinite(n)&&n<=0;}).length;
   const dataBR=iso=>{if(!iso)return '—';const [y,m,d]=iso.split('-');return d+'/'+m+'/'+y;};
@@ -2161,7 +2161,7 @@ function renderPainelIndicadores(){
   document.getElementById('painel-produtos-descontinuados').textContent=descontinuados.length.toLocaleString('pt-BR');
   document.getElementById('painel-produtos-sem-estoque').textContent=semEstoque.toLocaleString('pt-BR');
   const money=(id,v)=>{const el=document.getElementById(id);if(el)el.innerHTML=valoresOcultos?'<span class="hidden-val">'+fmtMoeda(v)+'</span>':fmtMoeda(v);};
-  money('painel-vendas-periodo',totalVendas);money('painel-saidas-periodo',totalSaidas);money('painel-resultado-periodo',resultado);
+  money('painel-vendas-periodo',totalVendas);money('painel-saidas-periodo',totalSaidas);money('painel-ticket-medio',ticketMedio);
   document.getElementById('painel-vendas-qtd').textContent=vendas.length+' venda(s) registrada(s)';
   document.getElementById('painel-clientes-total').textContent=clientes.length.toLocaleString('pt-BR');
   const venc=Number(meiConfig.venc)||20, dataVenc=new Date(hoje.getFullYear(),hoje.getMonth(),venc), pago=dasPagoNoMes(hoje.getMonth(),hoje.getFullYear());
